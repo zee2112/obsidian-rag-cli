@@ -1,0 +1,17 @@
+# Python 虚拟环境与缓存
+.venv/
+__pycache__/
+*.py[cod]
+
+# PyCharm / IDE 配置
+.idea/
+
+# 密钥与本地环境配置（严禁提交）
+.env
+.env.*
+
+# 本地生成的哈希账本与索引文件
+*.json
+
+# 本地测试用的模拟知识库
+test_vault/
