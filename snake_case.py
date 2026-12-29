@@ -90,7 +90,70 @@ def compareJson(new_hash):
     return {'added': added, 'modified': modified, 'deleted': deleted}
 
 
+def readmd(path):
+    current_title = "正文"
+    current_lines = []
+    file_chunks = []
+    tags=[]
+    date=''
+    doc_title="正文"
+    try:
+        with open(path,'r',encoding='utf-8') as f:
+            text=f.read()
+        texttitle, textcontext=parse_frontmatter(text)
+        in_tags = False
+        for line in texttitle:
+            if line.startswith('tags:'):
+                in_tags=True
+            elif in_tags and line.strip().startswith('- '):
+                tags.append(line.strip()[2:].strip())
+            elif line.startswith('date:') or line.startswith('更新日期:') or line.startswith('更新时间:'):
+                date = line[5:].strip()
+                in_tags = False
+        for line in textcontext:
+            if line.startswith('# '):
+                doc_title = line[2:].strip()
+            elif line.startswith('## '):
+                body="\n".join(current_lines).strip()
+                if body:
+                    file_chunks.append({'path': path, 'date': date, 'tags': tags, 'title':f"{doc_title} > {current_title}", 'content': body})
+                    current_lines=[]
+                current_title=line[3:].strip()
+            else:
+                current_lines.append(line)
+        body="\n".join(current_lines).strip()
+        if body:
+            file_chunks.append({'path': path, 'date': date, 'tags': tags, 'title':f"{doc_title} > {current_title}", 'content': body})
+    except UnicodeDecodeError:
+        print('编码异常，跳过:', path)
+        return []
+    return file_chunks
+
+def parse_frontmatter(text):
+    end_idx=None
+    lines=text.splitlines()
+    if lines and lines[0].strip() == '---':
+        for i in range(1, len(lines)):
+            if lines[i].strip() == '---':
+                end_idx=i
+                break
+    if end_idx is None:
+        return [], lines
+    texttitle=lines[1:end_idx]
+    textcontext=lines[end_idx + 1:]
+    return texttitle,textcontext
+
+def chunks(mdlist):
+    all_chunks = []
+    for path in mdlist:
+
+        all_chunks.extend(readmd(path))
+    # print(all_chunks)
+    saveJson('chunks', all_chunks)
+
 # 执行顺序很关键：1. 扫目录算新哈希 -> 2. 先和旧账本对比 -> 3. 最后再把新哈希覆盖存盘
-hf = hash_files(scan_md_files('test_vault'))
+mdl=scan_md_files(r'D:\Obsidian\YourVault')
+hf = hash_files(mdl)
 compareJson(hf)
 saveJson('newjson', hf)
+chunks(mdl)
