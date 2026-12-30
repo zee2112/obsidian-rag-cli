@@ -10,6 +10,7 @@ __pycache__/
 .env
 .env.*
 *.env
+!.env.example
 
 # 本地生成的哈希账本与索引文件
 *.json

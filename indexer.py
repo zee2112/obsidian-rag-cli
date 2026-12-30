@@ -1,7 +1,7 @@
 import os
 import hashlib
 import json
-
+from dotenv import load_dotenv
 
 def scan_md_files(vault_dir):
     """
@@ -55,7 +55,7 @@ def saveJson(name, file):
         json.dump(file, f, ensure_ascii=False, indent=2)
 
 
-def compareJson(new_hash):
+def compareJson(new_hash, state_file='newjson.json'):
     """
     读取上一次保存的 JSON 账本，与本次最新哈希对比，找出新增、修改、删除的笔记。
     :param new_hash: 本次扫描算出的最新哈希字典
@@ -64,10 +64,9 @@ def compareJson(new_hash):
     added = []
     modified = []
     deleted = []
-
     # 首次运行时账本文件还不存在，先判断存在性防止报 FileNotFoundError
-    if os.path.exists('newjson.json'):
-        with open('newjson.json', 'r', encoding='utf-8') as f:
+    if os.path.exists(state_file):
+        with open(state_file, 'r', encoding='utf-8') as f:
             # json.load 直接把 JSON 文件还原成 Python 字典（不要用 f.read()）
             old_hash = json.load(f)
     else:
@@ -86,7 +85,7 @@ def compareJson(new_hash):
         if path not in new_hash:
             deleted.append(path)
 
-    print('增加的为', added, "\n修改的为", modified, "\n删除的为", deleted)
+    # print('增加的为', added, "\n修改的为", modified, "\n删除的为", deleted)
     return {'added': added, 'modified': modified, 'deleted': deleted}
 
 
@@ -151,9 +150,12 @@ def chunks(mdlist):
     # print(all_chunks)
     saveJson('chunks', all_chunks)
 
-# 执行顺序很关键：1. 扫目录算新哈希 -> 2. 先和旧账本对比 -> 3. 最后再把新哈希覆盖存盘
-mdl=scan_md_files(r'D:\Obsidian\YourVault')
-hf = hash_files(mdl)
-compareJson(hf)
-saveJson('newjson', hf)
-chunks(mdl)
+if __name__ == "__main__":
+    load_dotenv()
+    file=os.getenv('VAULT_DIR')
+    # 执行顺序很关键：1. 扫目录算新哈希 -> 2. 先和旧账本对比 -> 3. 最后再把新哈希覆盖存盘
+    mdl=scan_md_files(file)
+    hf = hash_files(mdl)
+    compareJson(hf)
+    saveJson('newjson', hf)
+    chunks(mdl)
