@@ -39,10 +39,10 @@ def chunksgrade(chunks,text):
     #     print(i)
     top_k = 3
     top_results = results[:top_k]
-    for i in top_results:
-        print(i)
+    # for i in top_results:
+    #     print(i)
     return top_results
 
 
-
-chunksgrade('chunks.json','CET4 过了吗')
+if __name__ == "__main__":
+    chunksgrade('chunks.json','ai')
