@@ -157,5 +157,5 @@ if __name__ == "__main__":
     mdl=scan_md_files(file)
     hf = hash_files(mdl)
     compareJson(hf)
-    saveJson('newjson', hf)
+    saveJson('hash', hf)
     chunks(mdl)

@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from embed import vector_search, hybrid_search
 from search import chunksgrade
 load_dotenv()
 api_key = os.getenv('DASHSCOPE_API_KEY')
@@ -23,10 +24,20 @@ def expand_query(question):
         print("API 关键词扩展助手调用失败:", e)
         return question
 
-
+mode = input("选择检索模式 (1=关键词+扩展 / 2=向量检索/ 3=混合检索): ").strip()
 question = input("请输入你的问题：").strip()
-search_query=expand_query(question).strip()
-top_results = chunksgrade('chunks.json', search_query)
+if mode=='1':
+    search_query=expand_query(question).strip()
+    top_results = chunksgrade('chunks.json', search_query)
+elif mode=="2":
+    top_results=vector_search(question)
+elif mode=="3":
+    top_results=hybrid_search(question)
+
+
+
+
+
 if not top_results:
     print('“知识库中未找到相关笔记”，不调 API')
 else:

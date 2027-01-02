@@ -18,7 +18,7 @@ def  tokenize(text):
     # print(word)
     return word
 
-def chunksgrade(chunks,text):
+def chunksgrade(chunks,text,top_k=3):
     word=tokenize(text)
     results = []
     with open(chunks, 'r', encoding='utf-8') as f:
@@ -37,7 +37,6 @@ def chunksgrade(chunks,text):
     results.sort(key=lambda item:item[0],reverse=True)
     # for i in results:
     #     print(i)
-    top_k = 3
     top_results = results[:top_k]
     # for i in top_results:
     #     print(i)
